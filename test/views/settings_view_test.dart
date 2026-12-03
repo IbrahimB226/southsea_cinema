@@ -3,12 +3,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:southsea_cinema/theme.dart';
 import 'package:southsea_cinema/views/settings_view.dart';
 
 void main() {
   setUp(() {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
+    themeModeNotifier.value = ThemeMode.dark;
+  });
+
+  tearDown(() {
+    themeModeNotifier.value = ThemeMode.dark;
   });
 
   testWidgets(
@@ -47,11 +53,11 @@ void main() {
         findsOneWidget,
       );
 
-      final Switch switchWidget = tester.widget<Switch>(
-        find.byType(Switch),
+      final SwitchListTile newsSwitch = tester.widget<SwitchListTile>(
+        find.byKey(const Key('news_switch')),
       );
 
-      expect(switchWidget.value, isTrue);
+      expect(newsSwitch.value, isTrue);
     },
   );
 
@@ -149,4 +155,59 @@ void main() {
       );
     },
   );
+
+  testWidgets('Light mode switch is off by default', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: SettingsView()));
+    await tester.pumpAndSettle();
+
+    final SwitchListTile lightSwitch = tester.widget<SwitchListTile>(
+      find.byKey(const Key('light_mode_switch')),
+    );
+    expect(lightSwitch.value, isFalse);
+  });
+
+  testWidgets('Saving with light mode on stores it and switches the theme', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: SettingsView()));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const Key('light_mode_switch')));
+    await tester.tap(find.byKey(const Key('light_mode_switch')));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Save Settings'));
+    await tester.tap(find.text('Save Settings'));
+    await tester.pumpAndSettle();
+
+    final SharedPreferencesAsync prefs = SharedPreferencesAsync();
+    expect(await prefs.getBool(prefLightMode), isTrue);
+    expect(themeModeNotifier.value, ThemeMode.light);
+  });
+
+  testWidgets('Cancel discards an unsaved light mode choice', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: SettingsView()));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const Key('light_mode_switch')));
+    await tester.tap(find.byKey(const Key('light_mode_switch')));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Cancel'));
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    final SwitchListTile lightSwitch = tester.widget<SwitchListTile>(
+      find.byKey(const Key('light_mode_switch')),
+    );
+    expect(lightSwitch.value, isFalse);
+    expect(themeModeNotifier.value, ThemeMode.dark);
+
+    final SharedPreferencesAsync prefs = SharedPreferencesAsync();
+    expect(await prefs.getBool(prefLightMode), isNull);
+  });
 }

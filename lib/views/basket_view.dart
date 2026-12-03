@@ -112,7 +112,7 @@ class _BasketViewState extends State<BasketView> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
-      color: cinemaSurface,
+      color: Theme.of(context).colorScheme.surface,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -138,14 +138,11 @@ class _BasketViewState extends State<BasketView> {
             ],
           ),
           const SizedBox(height: 4),
-          Text(
-            booking.summary,
-            style: const TextStyle(color: cinemaFontWhite),
-          ),
+          Text(booking.summary),
           const SizedBox(height: 4),
           Text(
             booking.date,
-            style: const TextStyle(color: Colors.white70, fontSize: 12),
+            style: const TextStyle(color: cinemaFontMuted, fontSize: 12),
           ),
         ],
       ),
@@ -159,17 +156,14 @@ class _BasketViewState extends State<BasketView> {
         child: Center(child: CircularProgressIndicator()),
       );
     } else if (_bookingsError.isNotEmpty) {
-      return Text(
-        _bookingsError,
-        style: const TextStyle(color: cinemaFontWhite),
-      );
+      return Text(_bookingsError);
     } else if (_bookings.isEmpty) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 16),
         child: Center(
           child: Text(
             'No bookings yet',
-            style: TextStyle(color: cinemaFontWhite, fontSize: 18),
+            style: TextStyle(fontSize: 18),
           ),
         ),
       );
@@ -205,7 +199,6 @@ class _BasketViewState extends State<BasketView> {
                 const Text(
                   'MY ORDER',
                   style: TextStyle(
-                    color: cinemaFontWhite,
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
                   ),
@@ -218,7 +211,6 @@ class _BasketViewState extends State<BasketView> {
                           child: Text(
                             'Your basket is empty',
                             style: TextStyle(
-                              color: cinemaFontWhite,
                               fontSize: 20,
                             ),
                           ),
@@ -234,7 +226,7 @@ class _BasketViewState extends State<BasketView> {
                           return Container(
                             margin: const EdgeInsets.only(bottom: 12),
                             padding: const EdgeInsets.all(16),
-                            color: cinemaSurface,
+                            color: Theme.of(context).colorScheme.surface,
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -319,7 +311,6 @@ class _BasketViewState extends State<BasketView> {
                 Text(
                   'Tickets: ${basket.totalItemCount}',
                   style: const TextStyle(
-                    color: cinemaFontWhite,
                     fontSize: 18,
                   ),
                 ),
@@ -327,7 +318,6 @@ class _BasketViewState extends State<BasketView> {
                 Text(
                   'Subtotal: £${basket.getSubtotal().toStringAsFixed(2)}',
                   style: const TextStyle(
-                    color: cinemaFontWhite,
                     fontSize: 18,
                   ),
                 ),
@@ -335,7 +325,6 @@ class _BasketViewState extends State<BasketView> {
                 Text(
                   'Service Charge: £${basket.getServiceCharge().toStringAsFixed(2)}',
                   style: const TextStyle(
-                    color: cinemaFontWhite,
                     fontSize: 18,
                   ),
                 ),
@@ -343,7 +332,6 @@ class _BasketViewState extends State<BasketView> {
                 Text(
                   'Total Due: £${basket.getTotalDue().toStringAsFixed(2)}',
                   style: const TextStyle(
-                    color: cinemaFontWhite,
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                   ),
@@ -360,7 +348,6 @@ class _BasketViewState extends State<BasketView> {
                   Text(
                     _confirmationMessage,
                     style: const TextStyle(
-                      color: cinemaFontWhite,
                       fontSize: 16,
                     ),
                   ),
@@ -369,7 +356,6 @@ class _BasketViewState extends State<BasketView> {
                 const Text(
                   'PAST BOOKINGS',
                   style: TextStyle(
-                    color: cinemaFontWhite,
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
                   ),

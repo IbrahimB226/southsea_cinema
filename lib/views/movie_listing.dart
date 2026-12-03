@@ -33,7 +33,6 @@ class _MovieListingState extends State<MovieListing> {
       drawer: const NavDrawer(),
       body: SingleChildScrollView(
         child: Container(
-          color: cinemaBackground,
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -41,7 +40,6 @@ class _MovieListingState extends State<MovieListing> {
               Text(
                 '${widget.movie.title} (${widget.movie.ageRating})',
                 style: const TextStyle(
-                  color: cinemaFontWhite,
                   fontSize: 34,
                 ),
               ),
@@ -54,7 +52,6 @@ class _MovieListingState extends State<MovieListing> {
               const Text(
                 'Southsea Cinema Room',
                 style: TextStyle(
-                  color: cinemaFontWhite,
                   fontSize: 20,
                 ),
               ),
@@ -62,7 +59,6 @@ class _MovieListingState extends State<MovieListing> {
               Text(
                 widget.movie.screeningTime,
                 style: const TextStyle(
-                  color: cinemaFontWhite,
                   fontSize: 20,
                 ),
               ),
@@ -70,7 +66,6 @@ class _MovieListingState extends State<MovieListing> {
               Text(
                 widget.movie.synopsis,
                 style: const TextStyle(
-                  color: cinemaFontWhite,
                   fontSize: 20,
                 ),
               ),
@@ -78,7 +73,6 @@ class _MovieListingState extends State<MovieListing> {
               Text(
                 'Tickets (${widget.movie.formattedPrice} each)',
                 style: const TextStyle(
-                  color: cinemaFontWhite,
                   fontSize: 20,
                 ),
               ),
@@ -134,7 +128,6 @@ class _MovieListingState extends State<MovieListing> {
               Text(
                 _message,
                 style: const TextStyle(
-                  color: cinemaFontWhite,
                   fontSize: 20,
                 ),
               ),

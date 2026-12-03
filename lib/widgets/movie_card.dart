@@ -44,19 +44,9 @@ class MovieCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
-                        'Age Rating: ${movie.ageRating}',
-                        style: const TextStyle(
-                          color: Colors.black,
-                        ),
-                      ),
+                      Text('Age Rating: ${movie.ageRating}'),
                       const SizedBox(height: 8),
-                      Text(
-                        movie.synopsis,
-                        style: const TextStyle(
-                          color: Colors.black,
-                        ),
-                      ),
+                      Text(movie.synopsis),
                     ],
                   ),
                 ),

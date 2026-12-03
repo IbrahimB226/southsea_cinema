@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:southsea_cinema/constants.dart';
 import 'package:southsea_cinema/views/basket_view.dart';
 import 'package:southsea_cinema/views/home_view.dart';
 import 'package:southsea_cinema/views/settings_view.dart';
+import 'package:southsea_cinema/theme.dart';
 
 bool isSupportedPlatform() {
   if (kIsWeb) {
@@ -15,8 +15,10 @@ bool isSupportedPlatform() {
   return false;
 }
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   if (isSupportedPlatform()) {
+    await loadThemeMode();
     runApp(const SouthseaCinemaApp());
   } else {
     runApp(const UnsupportedPlatformApp());
@@ -52,28 +54,22 @@ class SouthseaCinemaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: "Southsea Cinema & Arts Centre",
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: cinemaBackground,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: cinemaBrand,
-          primary: cinemaBrand,
-          surface: cinemaSurface,
-        ),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: cinemaSurface,
-          iconTheme: IconThemeData(color: cinemaBrand),
-          titleTextStyle: cinemaHeaderStyle,
-          elevation: 0,
-        ),
-      ),
-      initialRoute: '/',
-      routes: {
-        '/': (context) => const HomeView(),
-        '/basket': (context) => const BasketView(),
-        '/settings': (context) => const SettingsView(),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: themeModeNotifier,
+      builder: (BuildContext context, ThemeMode mode, Widget? child) {
+        return MaterialApp(
+          title: "Southsea Cinema & Arts Centre",
+          debugShowCheckedModeBanner: false,
+          theme: buildLightTheme(),
+          darkTheme: buildDarkTheme(),
+          themeMode: mode,
+          initialRoute: '/',
+          routes: {
+            '/': (context) => const HomeView(),
+            '/basket': (context) => const BasketView(),
+            '/settings': (context) => const SettingsView(),
+          },
+        );
       },
     );
   }

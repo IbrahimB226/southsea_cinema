@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:southsea_cinema/constants.dart';
+import 'package:southsea_cinema/theme.dart';
 import 'package:southsea_cinema/widgets/nav_drawer.dart';
 import 'package:southsea_cinema/widgets/primary_button.dart';
 
@@ -24,6 +25,7 @@ class _SettingsViewState extends State<SettingsView> {
   final TextEditingController _patronNumberController = TextEditingController();
 
   bool _receiveNews = true;
+  bool _lightMode = false;
   String _message = '';
 
   @override
@@ -42,6 +44,8 @@ class _SettingsViewState extends State<SettingsView> {
     final String? savedPatronNumber = await prefs.getString(prefPatronNumber);
 
     final bool? savedReceiveNews = await prefs.getBool(prefReceiveNews);
+
+    final bool? savedLightMode = await prefs.getBool(prefLightMode);
 
     String address = 'Buckingham Building,\nLion Terrace,\nPortsmouth\nPO1 3HE';
 
@@ -67,6 +71,12 @@ class _SettingsViewState extends State<SettingsView> {
       receiveNews = savedReceiveNews;
     }
 
+    bool lightMode = false;
+
+    if (savedLightMode != null) {
+      lightMode = savedLightMode;
+    }
+
     if (!mounted) {
       return;
     }
@@ -76,6 +86,7 @@ class _SettingsViewState extends State<SettingsView> {
       _emailController.text = email;
       _patronNumberController.text = patronNumber;
       _receiveNews = receiveNews;
+      _lightMode = lightMode;
     });
   }
 
@@ -107,6 +118,17 @@ class _SettingsViewState extends State<SettingsView> {
       prefReceiveNews,
       _receiveNews,
     );
+
+    await prefs.setBool(
+      prefLightMode,
+      _lightMode,
+    );
+
+    if (_lightMode) {
+      themeModeNotifier.value = ThemeMode.light;
+    } else {
+      themeModeNotifier.value = ThemeMode.dark;
+    }
 
     if (!mounted) {
       return;
@@ -140,7 +162,6 @@ class _SettingsViewState extends State<SettingsView> {
             const Text(
               'My Settings',
               style: TextStyle(
-                color: cinemaFontWhite,
                 fontSize: 32,
                 fontWeight: FontWeight.bold,
               ),
@@ -201,17 +222,24 @@ class _SettingsViewState extends State<SettingsView> {
             ),
             const SizedBox(height: 10),
             SwitchListTile(
-              title: const Text(
-                'Receive news by email',
-                style: TextStyle(
-                  color: cinemaFontWhite,
-                ),
-              ),
+              key: const Key('news_switch'),
+              title: const Text('Receive news by email'),
               value: _receiveNews,
               activeThumbColor: cinemaBrand,
               onChanged: (value) {
                 setState(() {
                   _receiveNews = value;
+                });
+              },
+            ),
+            SwitchListTile(
+              key: const Key('light_mode_switch'),
+              title: const Text('Light mode'),
+              value: _lightMode,
+              activeThumbColor: cinemaBrand,
+              onChanged: (value) {
+                setState(() {
+                  _lightMode = value;
                 });
               },
             ),
