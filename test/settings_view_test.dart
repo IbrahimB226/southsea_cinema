@@ -66,14 +66,11 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      final Finder addressField =
-          find.byType(TextField).at(0);
+      final Finder addressField = find.byType(TextField).at(0);
 
-      final Finder emailField =
-          find.byType(TextField).at(1);
+      final Finder emailField = find.byType(TextField).at(1);
 
-      final Finder patronField =
-          find.byType(TextField).at(2);
+      final Finder patronField = find.byType(TextField).at(2);
 
       await tester.enterText(
         addressField,
@@ -105,8 +102,7 @@ void main() {
         findsOneWidget,
       );
 
-      final SharedPreferencesAsync prefs =
-          SharedPreferencesAsync();
+      final SharedPreferencesAsync prefs = SharedPreferencesAsync();
 
       expect(
         await prefs.getString(prefAddress),
