@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:southsea_cinema/constants.dart';
 import 'package:southsea_cinema/database/cinema_db.dart';
 import 'package:southsea_cinema/models/booking.dart';
+import 'package:southsea_cinema/models/booking_item.dart';
 import 'package:southsea_cinema/models/cart_item.dart';
 import 'package:southsea_cinema/repository/basket_repository.dart';
 import 'package:southsea_cinema/widgets/nav_drawer.dart';
@@ -17,6 +18,7 @@ class BasketView extends StatefulWidget {
 class _BasketViewState extends State<BasketView> {
   final BasketRepository basket = BasketRepository.instance;
   List<Booking> _bookings = [];
+  Map<int, List<BookingItem>> _bookingItems = {};
   bool _loadingBookings = true;
   String _bookingsError = '';
   String _confirmationMessage = '';
@@ -31,11 +33,14 @@ class _BasketViewState extends State<BasketView> {
     try {
       final List<Booking> bookings =
           await CinemaDatabase.instance.getAllBookings();
+      final Map<int, List<BookingItem>> itemsByBooking =
+          await CinemaDatabase.instance.getItemsByBooking();
       if (!mounted) {
         return;
       }
       setState(() {
         _bookings = bookings;
+        _bookingItems = itemsByBooking;
         _bookingsError = '';
         _loadingBookings = false;
       });
@@ -58,6 +63,21 @@ class _BasketViewState extends State<BasketView> {
     return parts.join(', ');
   }
 
+  List<BookingItem> _buildBookingItems(List<CartItem> items) {
+    final List<BookingItem> bookingItems = [];
+    for (final CartItem item in items) {
+      bookingItems.add(
+        BookingItem(
+          movieId: item.movie.id,
+          movieTitle: item.movie.title,
+          unitPrice: item.movie.ticketPrice,
+          quantity: item.quantity,
+        ),
+      );
+    }
+    return bookingItems;
+  }
+
   String _formatDate(DateTime now) {
     final String day = now.day.toString().padLeft(2, '0');
     final String month = now.month.toString().padLeft(2, '0');
@@ -76,6 +96,7 @@ class _BasketViewState extends State<BasketView> {
     }
 
     final String summary = _buildSummary(items);
+    final List<BookingItem> bookingItems = _buildBookingItems(items);
     final double total = basket.getTotalDue();
     final String date = _formatDate(DateTime.now());
 
@@ -89,7 +110,7 @@ class _BasketViewState extends State<BasketView> {
         date: date,
       );
 
-      await database.insertBooking(booking);
+      await database.insertBookingWithItems(booking, bookingItems);
       basket.clear();
       if (!mounted) {
         return;
@@ -109,6 +130,30 @@ class _BasketViewState extends State<BasketView> {
   }
 
   Widget _buildBookingCard(Booking booking) {
+    List<BookingItem> items = [];
+    final int? bookingId = booking.id;
+    if (bookingId != null) {
+      final List<BookingItem>? found = _bookingItems[bookingId];
+      if (found != null) {
+        items = found;
+      }
+    }
+
+    final List<Widget> details = [];
+    if (items.isEmpty) {
+      details.add(Text(booking.summary));
+    } else {
+      for (final BookingItem item in items) {
+        final String price = item.unitPrice.toStringAsFixed(2);
+        final String lineTotal = item.lineTotal.toStringAsFixed(2);
+        details.add(
+          Text(
+            '${item.quantity} x ${item.movieTitle} - £$price each: £$lineTotal',
+          ),
+        );
+      }
+    }
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
@@ -138,7 +183,7 @@ class _BasketViewState extends State<BasketView> {
             ],
           ),
           const SizedBox(height: 4),
-          Text(booking.summary),
+          ...details,
           const SizedBox(height: 4),
           Text(
             booking.date,
