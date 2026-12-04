@@ -28,7 +28,7 @@ The app runs on Android only, because it saves bookings in a SQLite database fil
 ### Clone
 
 ```bash
-git clone <your-repository-url>
+git clone <https://github.com/IbrahimB226/southsea_cinema>
 cd southsea_cinema
 ```
 
@@ -44,7 +44,7 @@ Start an Android emulator or connect a device, check that Flutter can see it, th
 
 ```bash
 flutter devices
-flutter run -d <device-id>
+flutter run -d <emulator-5554>
 ```
 
 Fully stop and restart the app (not a hot reload) after adding packages or changing the database.
